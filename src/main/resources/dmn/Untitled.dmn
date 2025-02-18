@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/" expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" namespace="https://kie.org/dmn/_07DAE9F5-C2AA-4BE7-87DB-E369033A2D9F" id="_C30828B1-60D5-4445-8391-B5E247D7D006" name="DMN_A78CCE9F-B1A1-469A-8251-97467879FE7A" xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" xmlns:kie="https://kie.org/dmn/extensions/1.0">
+  <inputData name="Age" id="_5904EA0F-8CF1-4D98-A5CC-DDDD6017774A">
+    <variable name="Age" id="_C7059033-AF7F-4DCD-AC1D-BC58BCAC4BE6" typeRef="number" />
+  </inputData>
+  <decision name="Can Drive?" id="_3641C597-6BE8-4335-A83F-5FB704C05FA9">
+    <variable name="Can Drive?" id="_5CD6E24A-D0E9-451E-AA10-86CA8521D5A5" typeRef="string" />
+    <informationRequirement id="_D70E84D1-0B57-4AE4-A1E2-F11AEEEF220E">
+      <requiredInput href="#_5904EA0F-8CF1-4D98-A5CC-DDDD6017774A" />
+    </informationRequirement>
+    <decisionTable id="_101E8ECE-734C-4D99-AD4F-3B7999547320" typeRef="string" hitPolicy="UNIQUE" label="Can Drive?">
+      <input id="_56B32D34-4F10-4D7B-9794-ADBD7F5EB2B0">
+        <inputExpression id="_4FF28959-7486-4258-8D1D-F80438470864" typeRef="number">
+          <text>Age</text>
+        </inputExpression>
+      </input>
+      <output id="_B0748E40-A5B9-4E2E-861D-0414058BEA16" name="Output-1" />
+      <annotation name="Annotations" />
+      <rule id="_B27BFD00-F4A2-4060-96DA-1D050988E7C2">
+        <inputEntry id="_D1783A3A-4AFA-4154-84D9-CFE622B84116">
+          <text>&gt;=16</text>
+        </inputEntry>
+        <outputEntry id="_1E00CAC1-DEA7-4F7B-8982-7526F44D0244">
+          <text>&quot;yes&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text>// Your annotations here</text>
+        </annotationEntry>
+      </rule>
+      <rule id="_CAC0C6A7-F7C6-4151-AA34-8C3097FAD621">
+        <inputEntry id="_160FB378-0036-4402-833A-336AB5E59244">
+          <text>&lt;16</text>
+        </inputEntry>
+        <outputEntry id="_AC36AEDE-35ED-4FB3-9FFA-525A8DF4F087">
+          <text>&quot;no&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text></text>
+        </annotationEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_B55827E3-302F-4CDF-B717-811BCE9505F4" name="Default DRD" useAlternativeInputDataShape="false">
+      <di:extension>
+        <kie:ComponentsWidthsExtension>
+          <kie:ComponentWidths dmnElementRef="_101E8ECE-734C-4D99-AD4F-3B7999547320">
+            <kie:width>60</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>240</kie:width>
+          </kie:ComponentWidths>
+        </kie:ComponentsWidthsExtension>
+      </di:extension>
+      <dmndi:DMNShape id="_AE415C7F-B866-4E27-A548-0427D2E395B0" dmnElementRef="_5904EA0F-8CF1-4D98-A5CC-DDDD6017774A" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="380" y="80" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_0695BC98-AB36-4F1F-A573-F061E4F12C32" dmnElementRef="_3641C597-6BE8-4335-A83F-5FB704C05FA9" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="380" y="-100" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_2A16DADC-09BB-4F08-836E-712011BE0C18" dmnElementRef="_D70E84D1-0B57-4AE4-A1E2-F11AEEEF220E" sourceElement="_AE415C7F-B866-4E27-A548-0427D2E395B0" targetElement="_0695BC98-AB36-4F1F-A573-F061E4F12C32">
+        <di:waypoint x="460" y="120" />
+        <di:waypoint x="460" y="-20" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
