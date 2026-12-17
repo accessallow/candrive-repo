@@ -1,79 +1,95 @@
-# Quarkus Full Accelerator for Apache KIE Projects
+# CanDrive: DMN Decision Service
 
-The Full Accelerator is for both decisions and workflows.
-The project follows a template for the Apache Maven pom.xml, README (this file), LICENSE, logo, and application.properties files.
-Make changes as appropriate.
+A DMN decision service built on Apache KIE (Kogito) and Quarkus. It answers one business question, *"Can this person drive?"*, from an applicant's age, and comes with scripts for deploying to Red Hat OpenShift.
 
-An Apache KIE project builds upon Quarkus, the Supersonic Subatomic Java Framework.
-More information about Quarkus can be found at https://quarkus.io/.
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
+![Quarkus](https://img.shields.io/badge/Quarkus-3.8-4695EB?logo=quarkus&logoColor=white)
+![Apache KIE](https://img.shields.io/badge/Apache%20KIE%20%2F%20Kogito-10.0-blue)
+![DMN](https://img.shields.io/badge/DMN-1.5-lightgrey)
+![OpenShift](https://img.shields.io/badge/OpenShift-deploy-EE0000?logo=redhatopenshift&logoColor=white)
 
-## Running the application in dev mode
+## Overview
 
-Dev mode enables a number of helpful features while developing the project.
-These include:
+This repository is a small, end-to-end example of *decisions as code*. The business rule is written as a DMN decision table that a domain expert can read. Kogito compiles it into a Quarkus microservice with an auto-generated REST API, OpenAPI docs and OpenShift deployment config.
 
-- Incremental compilation
-- Live Reload both in the browser and Java code
-- Automatic test execution
-- Testcontainer startup for infrastructure
-- OpenAPI specifications
-- DevUI resources (https://quarkus.io/guides/dev-ui)
-- Others depending on project capabilities
+I created the project in February 2025 in the **aletyx playground** (a browser-based KIE sandbox) using the *Decisions Kogito jBPM Profile* accelerator. The accelerator supplies the Quarkus/Kogito project scaffold, the configuration and the OpenShift scripts. The decision model in `src/main/resources/dmn/CanDrive.dmn` is my own work.
 
-You can run your application in dev mode as follows:
+## The Decision
 
-```shell script
-./mvnw compile quarkus:dev
+`CanDrive.dmn` has one input and one decision:
+
+| Element | Type | Details |
+|---|---|---|
+| `Age` | Input data | `number` |
+| Can Drive | Decision table | Hit policy **UNIQUE**, output `string` |
+
+| Rule | Age | Can Drive |
+|---|---|---|
+| 1 | `>= 16` | `"yes"` |
+| 2 | `< 16` | `"no"` |
+
+At build time, Kogito turns the DMN model into a REST endpoint. You do not write any Java controller code.
+
+A second iteration of the same exercise lives in [candrive-workshop](https://github.com/accessallow/candrive-workshop).
+
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Decision modelling | DMN 1.5 (FEEL), Apache KIE / Kogito 10.0 (`jbpm-with-drools-quarkus`) |
+| Runtime | Quarkus 3.8.4, RESTEasy + Jackson |
+| API docs | SmallRye OpenAPI, Swagger UI, SmallRye GraphQL UI |
+| Persistence | PostgreSQL via Quarkus Dev Services in dev, JDBC + Flyway in prod |
+| Security | Quarkus OIDC (Keycloak) in the prod profile |
+| Deployment | Quarkus OpenShift extension, `Dockerfile.jvm`, shell deploy scripts |
+
+## Project Structure
+
+```
+├── pom.xml                              # Quarkus + Kogito BOMs (kie-tools-maven-base 10.0.0)
+├── src/main/resources/
+│   ├── dmn/CanDrive.dmn                 # The decision model
+│   └── application.properties           # CORS, OpenAPI, dev services, prod/OpenShift config
+├── src/main/docker/Dockerfile.jvm
+├── deploy-to-ocp.sh                     # Build and deploy to an OpenShift namespace
+├── deploy-ocp-lab.sh                    # Lab deployment helper (registry credentials etc.)
+└── install-oc-dev-spaces.sh             # Installs the oc CLI in OpenShift Dev Spaces
 ```
 
-> **_NOTE:_** DevUI is available at http://localhost:8080/q/dev/.
+## Getting Started
 
-## Packaging and running the application
+### Prerequisites
 
-The application can be packaged using:
+- JDK 17+ and Maven 3.9+
+- Docker or Podman (Quarkus Dev Services starts PostgreSQL automatically in dev mode)
 
-```shell script
-./mvnw package
+### Run in dev mode
+
+```bash
+mvn compile quarkus:dev
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+- Dev UI: http://localhost:8080/q/dev/
+- Swagger UI: http://localhost:8080/q/swagger-ui (OpenAPI spec at `/docs/openapi.json`)
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+Use Swagger UI to find the generated decision endpoint and send a request body such as `{"Age": 18}`.
 
-If you want to build an _über-jar_, execute the following command:
+### Package
 
-```shell script
-./mvnw package -Dquarkus.package.type=uber-jar
+```bash
+mvn package
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+### Deploy to OpenShift
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```bash
+oc login ...
+./deploy-to-ocp.sh      # prompts for the namespace and service name
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+The prod profile reads its database, OIDC and Kogito service URLs from environment variables (`POSTGRESQL_*`, `KOGITO_*`).
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
+---
 
-You can then execute your native executable with: `./target/code-with-quarkus-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult https://quarkus.io/guides/maven-tooling.
-
-## Provided Code
-
-The `src/main/resources/application.properties` file contains the basic properties for the project, enabling:
-
-- CORS protection
-- OpenAPI Specifications
-- Swagger UI
-- PostgreSQL setup
-
-Add any additional code, Apache KIE resource files, and/or properties to their appropriate places following Apache Maven's standard project layout.
+Built by [Pankaj Tiwari](https://github.com/accessallow) · [Portfolio](https://accessallow.github.io)
